@@ -1,81 +1,107 @@
 # Getting Started
 
-This guide will help you get up and running with MyProject.
+Generate your first procedural dungeon in 3 steps.
 
-## Prerequisites
+## Step 1: Install the Package
 
-- .NET 10.0 or later
-- Your favorite IDE (Visual Studio, VS Code, Rider)
-
-## Installation
-
-### NuGet Package Manager
 ```bash
-Install-Package MyProject
+dotnet add package DeSales.DungeonHelper
 ```
 
-### .NET CLI
+Or clone the repository and add a project reference:
+
 ```bash
-dotnet add package MyProject
+git clone https://github.com/JohnVonDrashek/desales-dungeon-helper.git
 ```
 
-### PackageReference
-Add to your `.csproj` file:
-```xml
-<PackageReference Include="MyProject" Version="1.0.0" />
+## Step 2: Create a Configuration File
+
+Create a file called `dungeon.yaml`:
+
+```yaml
+dungeon:
+  name: my_first_dungeon
+  seed: 42
+  width: 40
+  height: 40
+
+rooms:
+  count: 5-7
+  types:
+    spawn:
+      count: 1
+      size: 6x6 to 8x8
+    boss:
+      count: 1
+      size: 8x8 to 10x10
+    standard:
+      count: rest
+      size: 5x5 to 8x8
+
+tiles:
+  floor: 1
+  wall: 2
+  door: 3
 ```
 
-## Basic Usage
-
-### Step 1: Add the using directive
+## Step 3: Generate Your Dungeon
 
 ```csharp
-using MyProject;
+using DeSales.DungeonHelper.Configuration;
+using DeSales.DungeonHelper.Generation;
+
+// Load the configuration
+var config = DungeonConfig.LoadFromFile("dungeon.yaml");
+
+// Generate the dungeon
+var map = DungeonGenerator.Generate(config);
+
+// Save to TMX file
+map.Save("my_first_dungeon.tmx");
+
+Console.WriteLine($"Generated dungeon with {map.GetAllRoomBounds().Count} rooms!");
 ```
 
-### Step 2: Create an instance
+## What You'll Get
 
-```csharp
-using Microsoft.Extensions.Logging;
+The generator creates a TMX map file containing:
 
-var loggerFactory = LoggerFactory.Create(builder =>
-    builder.AddConsole());
-var logger = loggerFactory.CreateLogger<Class1>();
+- **Tile Layer ("Tiles")** - A grid of tile IDs representing floors, walls, and doors
+- **Object Group ("Rooms")** - Rectangle objects marking each room's bounds and type
+- **Object Group ("Spawns")** - Point objects for player, boss, and treasure spawn locations
 
-var instance = new Class1(logger);
+### ASCII Preview
+
+When you run the sandbox project, you'll see output like this:
+
 ```
+                       ########
+                       #......#
+                       #......#  ##### #########
+                       #......#..+...# #.......#
+  #########            #......#. #...# #...P...#
+  #.......#            #......+. #.T.+.+.......#
+  #.......#            #......#  #...# #.......#
+  #.......#            ########  ##### ######+##
+  #.......+.                                .
+  #########.                                .
+           . ########                       .
+           ..+......#   #########          #+###
+             #......#...+.......#          #...#
+             #......+.  #.......#          #...#
+             ##+#####   #...B...#..........+...#
+               ...      #.......#          #...#
+       ##########+##### #.......#          #####
+       #..............# #########
+       #..............#
+       ################
 
-### Step 3: Use the API
-
-```csharp
-var result = instance.Greet("World");
-Console.WriteLine(result); // Output: Hello, World!
-```
-
-## Dependency Injection
-
-If you're using Microsoft.Extensions.DependencyInjection:
-
-```csharp
-services.AddLogging(builder => builder.AddConsole());
-services.AddTransient<Class1>();
-```
-
-Then inject it:
-
-```csharp
-public class MyService
-{
-    private readonly Class1 _class1;
-
-    public MyService(Class1 class1)
-    {
-        _class1 = class1;
-    }
-}
+Legend: . = Floor, # = Wall, + = Door, P = Player, B = Boss, T = Treasure
 ```
 
 ## Next Steps
 
-- [Configuration](Configuration) - Learn about configuration options
-- [API Reference](API-Reference) - Explore the full API
+- [[Configuration]] - Learn all the configuration options
+- [[TMX Output]] - Understand the generated file format
+- [[Runtime Helpers]] - Use the map in your MonoGame project
+- [[Examples]] - See more complete examples
